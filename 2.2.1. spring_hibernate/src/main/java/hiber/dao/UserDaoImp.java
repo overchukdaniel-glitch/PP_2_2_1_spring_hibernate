@@ -1,13 +1,8 @@
 package hiber.dao;
 
-
 import hiber.model.User;
-import javax.persistence.EntityGraph;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.TypedQuery;
-import org.hibernate.SessionFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -15,40 +10,29 @@ import java.util.List;
 @Repository
 public class UserDaoImp implements UserDao {
 
-    @Autowired
-    private SessionFactory sessionFactory;
-
     @PersistenceContext
     private EntityManager entityManager;
 
     @Override
     public void add(User user) {
-        sessionFactory.getCurrentSession().save(user);
+        entityManager.persist(user);
     }
 
     @Override
     public List<User> listUsers() {
-        TypedQuery<User> query=sessionFactory.getCurrentSession().createQuery("from User");
-        return query.getResultList();
+        return entityManager.createQuery("FROM User", User.class).getResultList();
     }
 
+    @Override
     public void deleteAllUsers() {
-        List<User> users = listUsers();
-        for (User user: users) {
-            sessionFactory.getCurrentSession().delete(user);
-        }
+        entityManager.createQuery("DELETE FROM User").executeUpdate();
     }
 
+    @Override
     public User findOwner(String carName, String carSeries) {
-        EntityGraph<User> entityGraph = entityManager.createEntityGraph(User.class);
-        entityGraph.addAttributeNodes("car");
-
-        TypedQuery<User> query = entityManager.createQuery(
-                "SELECT u FROM User u JOIN u.car c WHERE c.name = :carName AND c.series = :carSeries", User.class);
-        query.setParameter("carName", carName);
-        query.setParameter("carSeries", carSeries);
-        query.setHint("javax.persistence.fetchgraph", entityGraph);
-
-        return query.getSingleResult();
+        return entityManager.createQuery("SELECT u FROM User u WHERE u.car.name = :carName AND u.car.series = :carSeries", User.class)
+                .setParameter("carName", carName)
+                .setParameter("carSeries", carSeries)
+                .getSingleResult();
     }
 }

@@ -42,8 +42,8 @@ public class MainApp {
             System.out.println();
         }
 
-        System.out.println("Найти \"Pagani Zonda\"");
-        System.out.println(userService.findOwner("Pagani", "Zonda"));
+        User owner = userService.findOwner("Pagani", "Zonda");
+        System.out.println("Владелец Pagani Zonda: " + owner.getFirstName() + " " + owner.getLastName() + " (ID: " + owner.getId() + ")");
 
         context.close();
     }
